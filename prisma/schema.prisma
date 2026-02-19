@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum LeadType {
+  AUTO
+  HOME
+  LIFE
+}
+
+enum LeadStatus {
+  NEW
+  ASSIGNED
+  CANCELLED
+}
+
+model Lead {
+  id         String     @id @default(uuid())
+  type       LeadType
+  status     LeadStatus @default(NEW)
+  assignedTo String?    // advisorId
+  advisor    Advisor?   @relation(fields: [assignedTo], references: [id])
+  createdAt  DateTime   @default(now())
+
+  @@index([status, type, createdAt])
+}
+
+model Advisor {
+  id                 String    @id @default(uuid())
+  isConnected        Boolean   @default(false)
+  dailyQuota         Int
+  todayAssignedCount Int       @default(0)
+  activeLeadCount    Int       @default(0)
+  productTypes       LeadType[]
+
+  leads              Lead[]
+  updatedAt          DateTime  @updatedAt
+
+  @@index([isConnected])
+}
